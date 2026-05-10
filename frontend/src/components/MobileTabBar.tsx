@@ -30,6 +30,12 @@ const TABS: Tab[] = [
     match: (p) => p === '/submit',
   },
   {
+    href: '/messages',
+    icon: 'fa-comments',
+    label: '留言',
+    match: (p) => p === '/messages',
+  },
+  {
     href: '/tip',
     icon: 'fa-heart',
     label: '打赏',

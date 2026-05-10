@@ -13,7 +13,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { ImageUpload } from '@/components/ImageUpload';
-import { getPendingShops, getAllShops, getAreas, reviewShop, adminAddShop, deleteShop } from '@/lib/api';
+import { getPendingShops, getAllShops, getAreas, reviewShop, adminAddShop, adminEditShop, deleteShop } from '@/lib/api';
 import { toast } from 'sonner';
 
 interface Shop {
@@ -21,7 +21,9 @@ interface Shop {
   name: string;
   area_id: number;
   area_name: string;
+  building_name: string | null;
   description: string;
+  image_url: string;
   status: string;
   avg_rating: number;
   rating_count: number;
@@ -42,6 +44,8 @@ export default function AdminShopsPage() {
   const [loading, setLoading] = useState(true);
   const [addDialogOpen, setAddDialogOpen] = useState(false);
   const [newShop, setNewShop] = useState({ name: '', area_id: '', description: '', image_url: '' });
+  const [editDialogOpen, setEditDialogOpen] = useState(false);
+  const [editShop, setEditShop] = useState<{ id: number; name: string; area_id: string; description: string; image_url: string }>({ id: 0, name: '', area_id: '', description: '', image_url: '' });
 
   function checkAuth() {
     const token = localStorage.getItem('admin_token');
@@ -111,6 +115,37 @@ export default function AdminShopsPage() {
       toast.success('店铺添加成功');
       setAddDialogOpen(false);
       setNewShop({ name: '', area_id: '', description: '', image_url: '' });
+      loadData();
+    } catch (err: any) {
+      toast.error(err.message);
+    }
+  }
+
+  function openEditDialog(shop: Shop) {
+    setEditShop({
+      id: shop.id,
+      name: shop.name,
+      area_id: String(shop.area_id),
+      description: shop.description || '',
+      image_url: shop.image_url || '',
+    });
+    setEditDialogOpen(true);
+  }
+
+  async function handleEditShop() {
+    if (!editShop.name || !editShop.area_id) {
+      toast.error('请填写店铺名称并选择区域');
+      return;
+    }
+    try {
+      await adminEditShop(editShop.id, {
+        name: editShop.name,
+        area_id: Number(editShop.area_id),
+        description: editShop.description || undefined,
+        image_url: editShop.image_url || undefined,
+      });
+      toast.success('店铺信息已更新');
+      setEditDialogOpen(false);
       loadData();
     } catch (err: any) {
       toast.error(err.message);
@@ -243,13 +278,17 @@ export default function AdminShopsPage() {
                         <h3 className="font-semibold text-lg">{shop.name}</h3>
                         <Badge variant="outline" className="mt-1">
                           <i className="fas fa-map-marker-alt mr-1" />
-                          {shop.area_name}
+                          {shop.building_name ? `${shop.building_name} - ${shop.area_name}` : shop.area_name}
                         </Badge>
                         {shop.description && (
                           <p className="text-sm text-muted-foreground mt-2">{shop.description}</p>
                         )}
                       </div>
                       <div className="flex gap-2">
+                        <Button size="sm" variant="outline" onClick={() => openEditDialog(shop)}>
+                          <i className="fas fa-pen mr-1" />
+                          编辑
+                        </Button>
                         <Button size="sm" className="bg-green-500 hover:bg-green-600" onClick={() => handleReview(shop.id, 'approved')}>
                           <i className="fas fa-check mr-1" />
                           通过
@@ -279,14 +318,19 @@ export default function AdminShopsPage() {
                         {getStatusBadge(shop.status)}
                       </div>
                       <div className="flex items-center gap-4 mt-2 text-sm text-muted-foreground">
-                        <span><i className="fas fa-map-marker-alt mr-1" />{shop.area_name}</span>
+                        <span><i className="fas fa-map-marker-alt mr-1" />{shop.building_name ? `${shop.building_name} - ${shop.area_name}` : shop.area_name}</span>
                         <span><i className="fas fa-star text-yellow-400 mr-1" />{shop.avg_rating.toFixed(1)}</span>
                         <span><i className="fas fa-comments mr-1" />{shop.rating_count} 条评价</span>
                       </div>
                     </div>
-                    <Button size="sm" variant="ghost" className="text-red-500 hover:text-red-700" onClick={() => handleDelete(shop.id)}>
-                      <i className="fas fa-trash" />
-                    </Button>
+                    <div className="flex gap-1">
+                      <Button size="sm" variant="ghost" onClick={() => openEditDialog(shop)}>
+                        <i className="fas fa-pen" />
+                      </Button>
+                      <Button size="sm" variant="ghost" className="text-red-500 hover:text-red-700" onClick={() => handleDelete(shop.id)}>
+                        <i className="fas fa-trash" />
+                      </Button>
+                    </div>
                   </div>
                 </CardContent>
               </Card>
@@ -294,6 +338,58 @@ export default function AdminShopsPage() {
           </div>
         </TabsContent>
       </Tabs>
+
+      <Dialog open={editDialogOpen} onOpenChange={setEditDialogOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>编辑店铺</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-4 mt-4">
+            <div className="space-y-2">
+              <Label>店铺名称 *</Label>
+              <Input
+                placeholder="请输入店铺名称"
+                value={editShop.name}
+                onChange={(e) => setEditShop({ ...editShop, name: e.target.value })}
+              />
+            </div>
+            <div className="space-y-2">
+              <Label>所在区域 *</Label>
+              <Select value={editShop.area_id} onValueChange={(v) => setEditShop({ ...editShop, area_id: v })}>
+                <SelectTrigger>
+                  <SelectValue placeholder="请选择区域" />
+                </SelectTrigger>
+                <SelectContent>
+                  {areas.map((area) => (
+                    <SelectItem key={area.id} value={String(area.id)}>
+                      {area.building_name ? `${area.building_name} - ${area.name}` : area.name}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="space-y-2">
+              <Label>店铺描述</Label>
+              <Textarea
+                placeholder="简单描述一下..."
+                value={editShop.description}
+                onChange={(e) => setEditShop({ ...editShop, description: e.target.value })}
+              />
+            </div>
+            <div className="space-y-2">
+              <Label>店铺图片</Label>
+              <ImageUpload
+                value={editShop.image_url}
+                onChange={(url) => setEditShop({ ...editShop, image_url: url })}
+              />
+            </div>
+            <Button className="w-full" onClick={handleEditShop}>
+              <i className="fas fa-save mr-2" />
+              保存修改
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

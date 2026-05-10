@@ -20,11 +20,11 @@ module.exports = {
       watch: false,
       env: {
         NODE_ENV: 'development',
-        PORT: 3001,          // ← 改这里
+        PORT: 4001,
       },
       env_production: {
         NODE_ENV: 'production',
-        PORT: 3001,          // ← 改这里
+        PORT: 4001,
         // 注意：生产环境的 JWT_SECRET / ADMIN_PASSWORD 等敏感配置
         // 请放在 backend/.env 文件中（PM2 会通过 dotenv 自动加载）
       },
@@ -37,7 +37,7 @@ module.exports = {
       name: 'school-food-frontend',
       cwd: './frontend',
       script: 'node_modules/next/dist/bin/next',
-      args: 'start -p 3000 -H 127.0.0.1',  // ← 改 3000 为前端端口
+      args: 'start -p 4000 -H 127.0.0.1',
       instances: 1,
       exec_mode: 'fork',
       autorestart: true,

@@ -50,10 +50,10 @@ npm install
 ### 开发模式启动
 
 ```bash
-# 终端 1：后端（端口 3001）
+# 终端 1：后端（端口 4001）
 cd backend && npm run dev
 
-# 终端 2：前端（端口 3000）
+# 终端 2：前端（端口 4000）
 cd frontend && npm run dev
 ```
 
@@ -63,9 +63,9 @@ cd frontend && npm run dev
 
 ### 访问
 
-- 前端：http://localhost:3000
-- API：http://localhost:3001
-- 管理后台：http://localhost:3000/admin/login（默认账号 `admin` / `admin123`，**首次登录后请立即修改**）
+- 前端：http://localhost:4000
+- API：http://localhost:4001
+- 管理后台：http://localhost:4000/admin/login（默认账号 `admin` / `admin123`，**首次登录后请立即修改**）
 
 ## 📦 生产部署
 
@@ -81,7 +81,7 @@ cd frontend && npm run dev
 
 ```bash
 NODE_ENV=production
-PORT=3001
+PORT=4001
 
 # 必填：JWT 密钥（≥32 字符随机串）
 # 生成: node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"
@@ -141,7 +141,7 @@ server {
 
     # 前端
     location / {
-        proxy_pass http://127.0.0.1:3000;
+        proxy_pass http://127.0.0.1:4000;
         proxy_http_version 1.1;
         proxy_set_header Host $host;
         proxy_set_header X-Real-IP $remote_addr;
@@ -151,7 +151,7 @@ server {
 
     # 后端 API
     location /api/ {
-        proxy_pass http://127.0.0.1:3001;
+        proxy_pass http://127.0.0.1:4001;
         proxy_http_version 1.1;
         proxy_set_header Host $host;
         proxy_set_header X-Real-IP $remote_addr;
@@ -160,7 +160,7 @@ server {
 
     # 用户上传的图片
     location /uploads/ {
-        proxy_pass http://127.0.0.1:3001;
+        proxy_pass http://127.0.0.1:4001;
         expires 30d;
         add_header Cache-Control "public, immutable";
     }

@@ -1,7 +1,7 @@
 function getApiBase(): string {
   // SSR / build time: use env or fallback
   if (typeof window === 'undefined') {
-    return process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001/api';
+    return process.env.NEXT_PUBLIC_API_URL || 'http://localhost:4001/api';
   }
   // Client: env var takes priority; otherwise use relative /api (works with Next.js rewrites / WAF)
   if (process.env.NEXT_PUBLIC_API_URL) return process.env.NEXT_PUBLIC_API_URL;
@@ -24,7 +24,18 @@ async function fetchApi(path: string, options: RequestInit = {}) {
     headers['Authorization'] = `Bearer ${token}`;
   }
 
-  const res = await fetch(`${getApiBase()}${path}`, { ...options, headers });
+  // GET 请求加时间戳防 CDN 缓存
+  let url = `${getApiBase()}${path}`;
+  const method = (options.method || 'GET').toUpperCase();
+  if (method === 'GET') {
+    url += (url.includes('?') ? '&' : '?') + '_t=' + Date.now();
+  }
+
+  const res = await fetch(url, {
+    ...options,
+    headers,
+    cache: 'no-store',
+  });
   if (!res.ok) {
     const error = await res.json().catch(() => ({ error: '请求失败' }));
     throw new Error(error.error || '请求失败');
@@ -68,6 +79,8 @@ export const reviewShop = (id: number, status: 'approved' | 'rejected') =>
   fetchApi(`/shops/${id}/status`, { method: 'PUT', body: JSON.stringify({ status }) });
 export const adminAddShop = (data: { name: string; area_id: number; description?: string; image_url?: string }) =>
   fetchApi('/shops/admin', { method: 'POST', body: JSON.stringify(data) });
+export const adminEditShop = (id: number, data: { name: string; area_id: number; description?: string; image_url?: string }) =>
+  fetchApi(`/shops/${id}`, { method: 'PUT', body: JSON.stringify(data) });
 export const deleteShop = (id: number) =>
   fetchApi(`/shops/${id}`, { method: 'DELETE' });
 

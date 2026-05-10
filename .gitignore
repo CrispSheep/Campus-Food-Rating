@@ -53,3 +53,4 @@ memory/
 # Misc
 coverage/
 .cache/
+backend/data/backups/

@@ -50,10 +50,10 @@ npm install
 ### Run in development
 
 ```bash
-# Terminal 1: backend (port 3001)
+# Terminal 1: backend (port 4001)
 cd backend && npm run dev
 
-# Terminal 2: frontend (port 3000)
+# Terminal 2: frontend (port 4000)
 cd frontend && npm run dev
 ```
 
@@ -63,9 +63,9 @@ Or use the one-liner scripts:
 
 ### Access
 
-- Frontend: http://localhost:3000
-- API: http://localhost:3001
-- Admin: http://localhost:3000/admin/login (default `admin` / `admin123` — **change immediately after first login**)
+- Frontend: http://localhost:4000
+- API: http://localhost:4001
+- Admin: http://localhost:4000/admin/login (default `admin` / `admin123` — **change immediately after first login**)
 
 ## 📦 Production Deployment
 
@@ -81,7 +81,7 @@ Or use the one-liner scripts:
 
 ```bash
 NODE_ENV=production
-PORT=3001
+PORT=4001
 
 # Required: JWT secret (≥32-char random string)
 # Generate: node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"
@@ -141,7 +141,7 @@ server {
 
     # Frontend
     location / {
-        proxy_pass http://127.0.0.1:3000;
+        proxy_pass http://127.0.0.1:4000;
         proxy_http_version 1.1;
         proxy_set_header Host $host;
         proxy_set_header X-Real-IP $remote_addr;
@@ -151,7 +151,7 @@ server {
 
     # Backend API
     location /api/ {
-        proxy_pass http://127.0.0.1:3001;
+        proxy_pass http://127.0.0.1:4001;
         proxy_http_version 1.1;
         proxy_set_header Host $host;
         proxy_set_header X-Real-IP $remote_addr;
@@ -160,7 +160,7 @@ server {
 
     # User-uploaded images
     location /uploads/ {
-        proxy_pass http://127.0.0.1:3001;
+        proxy_pass http://127.0.0.1:4001;
         expires 30d;
         add_header Cache-Control "public, immutable";
     }

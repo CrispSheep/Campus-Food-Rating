@@ -16,8 +16,8 @@ cd ..
 
 echo.
 echo === 服务已启动 ===
-echo 后端: http://localhost:3001
-echo 前端: http://localhost:3000
+echo 后端: http://localhost:4001
+echo 前端: http://localhost:4000
 echo.
 echo 管理员登录:
 echo   用户名: admin

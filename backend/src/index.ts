@@ -17,7 +17,7 @@ import sensitiveRouter from './routes/sensitive';
 import { getDb } from './db';
 
 const app = express();
-const PORT = process.env.PORT || 3001;
+const PORT = process.env.PORT || 4001;
 
 // Trust first proxy (nginx) so req.ip / X-Forwarded-For works
 app.set('trust proxy', 1);

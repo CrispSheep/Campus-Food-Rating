@@ -6,6 +6,63 @@ import { containsSensitive } from '../utils/sensitive';
 
 const router = Router();
 
+// === Admin 路由必须在 /:id 前面 ===
+
+// GET /api/dishes/admin/pending - 获取待审核菜品
+router.get('/admin/pending', authMiddleware, (_req: AuthRequest, res: Response) => {
+  const db = getDb();
+  const dishes = db.prepare(`
+    SELECT d.*, s.name as shop_name
+    FROM dishes d
+    JOIN shops s ON s.id = d.shop_id
+    WHERE d.status = 'pending'
+    ORDER BY d.created_at DESC
+  `).all();
+  res.json(dishes);
+});
+
+// POST /api/dishes/admin - 管理员添加菜品（直接approved）
+router.post('/admin', authMiddleware, (req: AuthRequest, res: Response) => {
+  const { shop_id, name, price, flavor, description, image_url } = req.body;
+  if (!shop_id || !name) {
+    return res.status(400).json({ error: '店铺ID和菜品名称不能为空' });
+  }
+
+  const db = getDb();
+  const result = db.prepare(
+    'INSERT INTO dishes (shop_id, name, price, flavor, description, image_url, status) VALUES (?, ?, ?, ?, ?, ?, ?)'
+  ).run(shop_id, name, price ?? null, flavor || null, description || null, image_url || null, 'approved');
+
+  res.status(201).json({ id: result.lastInsertRowid, message: '菜品添加成功' });
+});
+
+// PUT /api/dishes/:id/status - 审核菜品
+router.put('/:id/status', authMiddleware, (req: AuthRequest, res: Response) => {
+  const { status } = req.body;
+  if (!['approved', 'rejected'].includes(status)) {
+    return res.status(400).json({ error: '状态值无效' });
+  }
+
+  const db = getDb();
+  const result = db.prepare('UPDATE dishes SET status = ? WHERE id = ?').run(status, req.params.id);
+  if (result.changes === 0) {
+    return res.status(404).json({ error: '菜品不存在' });
+  }
+  res.json({ message: status === 'approved' ? '已通过审核' : '已拒绝' });
+});
+
+// DELETE /api/dishes/:id - 删除菜品
+router.delete('/:id', authMiddleware, (req: AuthRequest, res: Response) => {
+  const db = getDb();
+  const result = db.prepare('DELETE FROM dishes WHERE id = ?').run(req.params.id);
+  if (result.changes === 0) {
+    return res.status(404).json({ error: '菜品不存在' });
+  }
+  res.json({ message: '删除成功' });
+});
+
+// === 公开路由 ===
+
 // GET /api/dishes/shop/:shopId - 获取某店铺的所有已审核菜品
 router.get('/shop/:shopId', (req, res) => {
   const db = getDb();
@@ -129,61 +186,6 @@ router.post('/:id/ratings', (req, res) => {
   ).run(req.params.id, score, comment || null, ip);
 
   res.status(201).json({ id: result.lastInsertRowid, message: '评分成功' });
-});
-
-// === Admin ===
-
-// GET /api/dishes/admin/pending - 获取待审核菜品
-router.get('/admin/pending', authMiddleware, (_req: AuthRequest, res: Response) => {
-  const db = getDb();
-  const dishes = db.prepare(`
-    SELECT d.*, s.name as shop_name
-    FROM dishes d
-    JOIN shops s ON s.id = d.shop_id
-    WHERE d.status = 'pending'
-    ORDER BY d.created_at DESC
-  `).all();
-  res.json(dishes);
-});
-
-// PUT /api/dishes/:id/status - 审核菜品
-router.put('/:id/status', authMiddleware, (req: AuthRequest, res: Response) => {
-  const { status } = req.body;
-  if (!['approved', 'rejected'].includes(status)) {
-    return res.status(400).json({ error: '状态值无效' });
-  }
-
-  const db = getDb();
-  const result = db.prepare('UPDATE dishes SET status = ? WHERE id = ?').run(status, req.params.id);
-  if (result.changes === 0) {
-    return res.status(404).json({ error: '菜品不存在' });
-  }
-  res.json({ message: status === 'approved' ? '已通过审核' : '已拒绝' });
-});
-
-// POST /api/dishes/admin - 管理员添加菜品（直接approved）
-router.post('/admin', authMiddleware, (req: AuthRequest, res: Response) => {
-  const { shop_id, name, price, flavor, description, image_url } = req.body;
-  if (!shop_id || !name) {
-    return res.status(400).json({ error: '店铺ID和菜品名称不能为空' });
-  }
-
-  const db = getDb();
-  const result = db.prepare(
-    'INSERT INTO dishes (shop_id, name, price, flavor, description, image_url, status) VALUES (?, ?, ?, ?, ?, ?, ?)'
-  ).run(shop_id, name, price ?? null, flavor || null, description || null, image_url || null, 'approved');
-
-  res.status(201).json({ id: result.lastInsertRowid, message: '菜品添加成功' });
-});
-
-// DELETE /api/dishes/:id - 删除菜品
-router.delete('/:id', authMiddleware, (req: AuthRequest, res: Response) => {
-  const db = getDb();
-  const result = db.prepare('DELETE FROM dishes WHERE id = ?').run(req.params.id);
-  if (result.changes === 0) {
-    return res.status(404).json({ error: '菜品不存在' });
-  }
-  res.json({ message: '删除成功' });
 });
 
 export default router;

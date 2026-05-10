@@ -243,6 +243,12 @@ export default function AreaPage() {
               <Link href="/submit" className="px-3 py-1 rounded text-sm text-primary hover:bg-accent">
                 <i className="fas fa-plus mr-1" />提交店铺
               </Link>
+              <Link href="/messages" className="px-3 py-1 rounded text-sm text-amber-600 hover:bg-accent">
+                <i className="fas fa-comments mr-1" />留言板
+              </Link>
+              <Link href="/tip" className="px-3 py-1 rounded text-sm text-red-500 hover:bg-accent">
+                <i className="fas fa-heart mr-1" />打赏
+              </Link>
             </div>
           </div>
         </div>
@@ -354,6 +360,20 @@ function NavSidebar({
       >
         <i className="fas fa-plus" />
         提交新店铺
+      </Link>
+      <Link
+        href="/messages"
+        className="flex items-center gap-2 px-3 py-2 rounded-md text-sm text-amber-600 hover:bg-accent"
+      >
+        <i className="fas fa-comments" />
+        留言板
+      </Link>
+      <Link
+        href="/tip"
+        className="flex items-center gap-2 px-3 py-2 rounded-md text-sm text-red-500 hover:bg-accent"
+      >
+        <i className="fas fa-heart" />
+        打赏支持
       </Link>
     </div>
   );

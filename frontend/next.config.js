@@ -1,5 +1,5 @@
 /** @type {import('next').NextConfig} */
-const BACKEND_PORT = process.env.BACKEND_PORT || '3001'; // ← 改这里
+const BACKEND_PORT = process.env.BACKEND_PORT || '4001';
 
 const nextConfig = {
   async rewrites() {
